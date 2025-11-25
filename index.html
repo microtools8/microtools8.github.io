@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI Calculator - Free Online Body Mass Index Calculator</title>
+    <meta name="description" content="Free BMI Calculator to calculate your Body Mass Index. Check if you're underweight, normal, overweight or obese.">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 450px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        input[type="number"]:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .unit-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .unit-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .unit-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 10px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .bmi-value {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .bmi-category {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .bmi-message {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .underweight {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .normal {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .overweight {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .obese {
+            background: #ffebee;
+            color: #d32f2f;
+        }
+
+        .bmi-chart {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #666;
+            text-align: left;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+
+        .bmi-chart-item {
+            padding: 5px 0;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .bmi-value {
+                font-size: 36px;
+            }
+
+            .bmi-category {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>BMI Calculator</h1>
+        <p class="subtitle">Calculate your Body Mass Index</p>
+
+        <div class="input-group">
+            <label for="weight">Weight</label>
+            <input type="number" id="weight" placeholder="Enter your weight" step="0.1" min="1">
+            <div class="unit-selector">
+                <button class="unit-btn active" id="kg-btn" onclick="setWeightUnit('kg')">Kilograms (kg)</button>
+                <button class="unit-btn" id="lbs-btn" onclick="setWeightUnit('lbs')">Pounds (lbs)</button>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label for="height">Height</label>
+            <input type="number" id="height" placeholder="Enter your height" step="0.01" min="1">
+            <div class="unit-selector">
+                <button class="unit-btn active" id="cm-btn" onclick="setHeightUnit('cm')">Centimeters (cm)</button>
+                <button class="unit-btn" id="ft-btn" onclick="setHeightUnit('ft')">Feet (ft)</button>
+            </div>
+        </div>
+
+        <button class="calculate-btn" onclick="calculateBMI()">Calculate BMI</button>
+
+        <div class="result" id="result">
+            <div class="bmi-value" id="bmiValue"></div>
+            <div class="bmi-category" id="bmiCategory"></div>
+            <div class="bmi-message" id="bmiMessage"></div>
+        </div>
+
+        <div class="bmi-chart">
+            <strong>BMI Categories:</strong>
+            <div class="bmi-chart-item">• Underweight: Less than 18.5</div>
+            <div class="bmi-chart-item">• Normal weight: 18.5 - 24.9</div>
+            <div class="bmi-chart-item">• Overweight: 25 - 29.9</div>
+            <div class="bmi-chart-item">• Obese: 30 or greater</div>
+        </div>
+    </div>
+
+    <script>
+        let weightUnit = 'kg';
+        let heightUnit = 'cm';
+
+        function setWeightUnit(unit) {
+            weightUnit = unit;
+            document.getElementById('kg-btn').classList.toggle('active', unit === 'kg');
+            document.getElementById('lbs-btn').classList.toggle('active', unit === 'lbs');
+        }
+
+        function setHeightUnit(unit) {
+            heightUnit = unit;
+            document.getElementById('cm-btn').classList.toggle('active', unit === 'cm');
+            document.getElementById('ft-btn').classList.toggle('active', unit === 'ft');
+        }
+
+        function calculateBMI() {
+            let weight = parseFloat(document.getElementById('weight').value);
+            let height = parseFloat(document.getElementById('height').value);
+
+            // Validation
+            if (!weight || weight <= 0) {
+                alert('Please enter a valid weight');
+                return;
+            }
+
+            if (!height || height <= 0) {
+                alert('Please enter a valid height');
+                return;
+            }
+
+            // Convert to metric if needed
+            if (weightUnit === 'lbs') {
+                weight = weight * 0.453592; // Convert lbs to kg
+            }
+
+            if (heightUnit === 'ft') {
+                height = height * 30.48; // Convert feet to cm
+            }
+
+            // Convert height to meters
+            let heightInMeters = height / 100;
+
+            // Calculate BMI
+            let bmi = weight / (heightInMeters * heightInMeters);
+            bmi = Math.round(bmi * 10) / 10; // Round to 1 decimal
+
+            // Determine category
+            let category, message, categoryClass;
+
+            if (bmi < 18.5) {
+                category = 'Underweight';
+                message = 'You may need to gain weight. Consult a healthcare provider.';
+                categoryClass = 'underweight';
+            } else if (bmi >= 18.5 && bmi < 25) {
+                category = 'Normal Weight';
+                message = 'You have a healthy weight. Keep it up!';
+                categoryClass = 'normal';
+            } else if (bmi >= 25 && bmi < 30) {
+                category = 'Overweight';
+                message = 'You may benefit from weight loss. Consider consulting a healthcare provider.';
+                categoryClass = 'overweight';
+            } else {
+                category = 'Obese';
+                message = 'Health risks may be increased. Please consult a healthcare provider.';
+                categoryClass = 'obese';
+            }
+
+            // Display results
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = 'result show ' + categoryClass;
+            document.getElementById('bmiValue').textContent = bmi;
+            document.getElementById('bmiCategory').textContent = category;
+            document.getElementById('bmiMessage').textContent = message;
+
+            // Smooth scroll to result
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Allow Enter key to calculate
+        document.getElementById('weight').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') calculateBMI();
+        });
+
+        document.getElementById('height').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') calculateBMI();
+        });
+    </script>
+</body>
+</html>
